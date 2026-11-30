@@ -5,12 +5,12 @@ go 1.26.0
 require (
 	github.com/distribution/reference v0.6.0
 	github.com/goccy/go-yaml v1.19.2
-	github.com/lesomnus/mkot v0.0.0-20261116004612-c43b84a5367d
-	github.com/lesomnus/mkot/otlp v0.0.0-20261116004612-c43b84a5367d
-	github.com/lesomnus/mkot/pretty v0.0.0-20261116004612-c43b84a5367d
-	github.com/lesomnus/otx v0.0.0-20261116004606-bf8c06d82f60
-	github.com/lesomnus/otx/otxhttp v0.0.0-20261116004606-bf8c06d82f60
-	github.com/lesomnus/xli v0.0.0-20261009121920-4ce270c7448c
+	github.com/lesomnus/mkot v0.0.0-20261123040533-bc00e93169b7
+	github.com/lesomnus/mkot/otlp v0.0.0-20261123040533-bc00e93169b7
+	github.com/lesomnus/mkot/pretty v0.0.0-20261123040533-bc00e93169b7
+	github.com/lesomnus/otx v0.0.0-20261123040527-ea658f4282af
+	github.com/lesomnus/otx/otxhttp v0.0.0-20261123040527-ea658f4282af
+	github.com/lesomnus/xli v0.0.0-20261123042429-3e6291b33598
 	github.com/lesomnus/z v0.0.0-20260907061127-c3858eb05878
 	github.com/opencontainers/go-digest v1.0.0
 	github.com/opencontainers/image-spec v1.1.1
