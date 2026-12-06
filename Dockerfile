@@ -38,7 +38,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 	&& GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o /dist/amd64 . \
 	&& "/dist/${TARGETARCH}" version
 
-FROM alpine:3.24 AS certs
+FROM alpine:3.25 AS certs
 RUN apk add --no-cache ca-certificates
 
 FROM scratch AS build
