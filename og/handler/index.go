@@ -40,6 +40,14 @@ func (h *indexHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	desc := h.manifest.Manifests[i]
+	// The media type of an entry comes from the upstream, so it may be one
+	// that is not supported.
+	h2, ok := Resolve(h.Repo, desc)
+	if !ok {
+		http.Error(w, "unsupported media type", http.StatusUnsupportedMediaType)
+		return
+	}
+
 	rc, err := h.Repo.Manifests().Fetch(r.Context(), desc)
 	if err != nil {
 		if errors.Is(err, errdef.ErrNotFound) {
@@ -51,10 +59,6 @@ func (h *indexHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	defer rc.Close()
 
-	h2, ok := Resolve(h.Repo, desc)
-	if !ok {
-		panic("unreachable: failed to resolve manifest handler")
-	}
 	if err := h2.Parse(rc); err != nil {
 		ManifestParseFailed(w, err)
 		return

@@ -165,4 +165,59 @@ func TestIndex(t *testing.T) {
 		x.NoError(err)
 		x.Equal(http.StatusNotFound, res.StatusCode, string(body))
 	})
+	t.Run("415 if the manifest for the specified platform has unsupported media type", func(t *testing.T) {
+		data := []byte("{}")
+		index := oci.Index{
+			Manifests: []oci.Descriptor{
+				{
+					MediaType: "application/vnd.docker.distribution.manifest.v2+json",
+					Size:      int64(len(data)),
+					Digest:    digest.FromBytes(data),
+					Platform: &oci.Platform{
+						OS:           "linux",
+						Architecture: "amd64",
+					},
+				},
+			},
+		}
+
+		x := require.New(t)
+		s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", index.Manifests[0].MediaType)
+			w.Header().Set("Content-Length", fmt.Sprintf("%d", len(data)))
+			w.Write(data)
+		}))
+		defer s.Close()
+
+		ref, err := refs.Parse(s.URL[len("http://"):] + "/foo:bar")
+		x.NoError(err)
+
+		reg, err := remote.NewRegistry(ref.Domain())
+		x.NoError(err)
+
+		reg.Client = s.Client()
+		reg.PlainHTTP = true
+
+		upstream := upstream.Upstream{Registry: reg}
+		repo, err := upstream.Repository(t.Context(), refs.WithPlatform(ref, refs.Platform("linux/amd64")))
+		x.NoError(err)
+
+		m, err := json.Marshal(index)
+		x.NoError(err)
+
+		h, ok := handler.Resolve(repo, oci.Descriptor{MediaType: oci.MediaTypeImageIndex})
+		x.True(ok)
+
+		err = h.Parse(bytes.NewReader(m))
+		x.NoError(err)
+
+		w := httptest.NewRecorder()
+		r := httptest.NewRequest(http.MethodGet, "/", nil)
+		h.ServeHTTP(w, r)
+
+		res := w.Result()
+		body, err := io.ReadAll(res.Body)
+		x.NoError(err)
+		x.Equal(http.StatusUnsupportedMediaType, res.StatusCode, string(body))
+	})
 }
