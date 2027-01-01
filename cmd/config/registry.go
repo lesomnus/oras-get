@@ -12,6 +12,7 @@ import (
 	"github.com/lesomnus/otx/otxhttp"
 	"github.com/lesomnus/z"
 	"oras.land/oras-go/v2/registry/remote"
+	"oras.land/oras-go/v2/registry/remote/auth"
 )
 
 type RegistryConfig struct {
@@ -53,8 +54,13 @@ func (u *RegistryConfig) Build(ctx context.Context) (upstream.Upstream, error) {
 	}
 
 	// TODO: from options
-	reg.Client = &http.Client{
-		Transport: otxhttp.NewTransport(otx.From(ctx), http.DefaultTransport),
+	// The auth client answers the token challenge that registries such as
+	// ghcr.io issue even for public repositories.
+	reg.Client = &auth.Client{
+		Client: &http.Client{
+			Transport: otxhttp.NewTransport(otx.From(ctx), http.DefaultTransport),
+		},
+		Cache: auth.NewCache(),
 	}
 
 	return upstream.Upstream{
