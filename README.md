@@ -21,8 +21,17 @@ A `<file>` is matched against a layer's `org.opencontainers.image.title` annotat
 (the file name recorded by `oras push`). A single-file artifact needs no `<file>`;
 a multi-file artifact returns `400` unless a `<file>` is given.
 
-The optional `?platform=<os>[/<arch>[/<variant>]]` query selects a manifest out of
+The `?platform=<os>/<arch>[/<variant>]` query selects a manifest out of
 an image index, e.g. `GET /ghcr.io/me/tools:v1/bin/tool?platform=linux/amd64`.
+
+- It is required when the tag points to an image index and must be omitted when
+  the tag points to a plain manifest; both mistakes return `400`.
+- `<arch>` is mandatory: `?platform=linux` returns `400`.
+- The `<arch>` aliases `x86_64`, `aarch64` and `aarch32` are accepted for
+  `amd64`, `arm64` and `arm`.
+- `<os>`, `<arch>` and `<variant>` are compared exactly with the index entry, so
+  `linux/arm64` does not select an entry recorded as `linux/arm64/v8`. `404` is
+  returned if no entry matches.
 
 ```sh
 # single-file artifact
